@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FFF3E0">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>QuickMenio Clients — إدارة عملاء كويك مينيو</title>
+<style>
+:root{--cream:#FFF3E0;--cream2:#FFF8EC;--navy:#0A2A4A;--ink:#1a1a1a;--muted:#5A6B7D;--line:#E8DCC8;--green:#1E7D32;--red:#C62828;--amber:#B26A00}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;background:var(--cream);color:var(--ink);line-height:1.6}
+.appbar{background:var(--cream);padding:18px 16px 10px;text-align:center;position:sticky;top:0;z-index:20}
+.appbar h1{font-size:21px;font-weight:600;color:#111}
+main{max-width:720px;margin:0 auto;padding:8px 16px 110px}
+section{display:none}
+section.active{display:block}
+.card{background:#fff;border:1px solid #F0E6D2;border-radius:28px;padding:22px;margin-bottom:16px;box-shadow:0 4px 16px rgba(10,42,74,.06)}
+.card.center{text-align:center}
+.sec-title{font-size:24px;font-weight:800;color:var(--navy);margin:18px 4px 12px;text-align:right}
+h2{font-size:19px;font-weight:800;color:var(--navy);margin-bottom:8px}
+h3{font-size:16px;font-weight:800;color:var(--navy);margin:12px 0 6px}
+/* stats: one white card, 4 columns, light dividers — like the screenshot */
+.stats-card{background:#fff;border:1px solid #F0E6D2;border-radius:28px;box-shadow:0 4px 16px rgba(10,42,74,.06);display:grid;grid-template-columns:repeat(4,1fr);overflow:hidden;margin-bottom:8px}
+.stat{padding:18px 6px 16px;text-align:center}
+.stat+.stat{border-inline-start:1px solid #EDE6D6}
+.stat b{display:block;font-size:27px;font-weight:800;color:var(--navy);line-height:1.2}
+.stat span{font-size:14px;font-weight:700;color:var(--muted)}
+.empty-text{color:var(--muted);font-size:18px;line-height:1.9}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+input,select,textarea{width:100%;padding:14px;border:1px solid var(--line);border-radius:16px;font-size:16px;font-family:inherit;background:#fff;color:var(--ink)}
+input::placeholder,textarea::placeholder{color:#A8A094}
+label{font-size:15px;font-weight:700;color:var(--muted);display:block;margin:14px 0 6px}
+button{cursor:pointer;font-family:inherit}
+.btn{background:var(--navy);color:#FFF3E0;border:none;border-radius:18px;padding:14px 30px;font-size:17px;font-weight:800}
+.btn.green{background:var(--green);color:#fff}
+.btn.ghost{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+.btn.small{padding:8px 14px;font-size:14px;border-radius:12px}
+.btn.danger{background:#fff;color:var(--red);border:2px solid var(--red)}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 18px;font-size:15px;font-weight:700;color:var(--navy)}
+.chip.active{background:var(--navy);color:#FFF3E0;border-color:var(--navy)}
+.item{border:1px solid #F0E6D2;border-radius:24px;padding:16px;margin-bottom:12px;background:#fff;box-shadow:0 4px 16px rgba(10,42,74,.05)}
+.item h3{margin:0 0 4px}
+.tag{display:inline-block;border-radius:999px;padding:2px 12px;font-size:13px;font-weight:700;color:#fff}
+.tag.trial{background:var(--amber)}.tag.active{background:var(--green)}.tag.expired{background:var(--red)}.tag.paused{background:#777}
+.days{font-weight:700}.days.soon{color:var(--red)}.days.ok{color:var(--green)}
+.muted{color:var(--muted);font-size:14px}
+a{color:var(--navy);font-weight:700}
+pre{background:var(--navy);color:#EAF2FF;border-radius:12px;padding:12px;overflow-x:auto;font-size:12px;direction:ltr;text-align:left;white-space:pre-wrap;word-break:break-all}
+ol,ul{padding-inline-start:20px}
+li{margin-bottom:6px}
+details{margin:8px 0}
+summary{font-weight:700;color:var(--navy);cursor:pointer}
+.hidden{display:none!important}
+/* bottom nav: fixed, cream, 4 tabs — like the screenshot */
+.bottomnav{position:fixed;bottom:0;left:0;right:0;background:#FFF8EC;border-top:1px solid #EDE6D6;z-index:30}
+.bottomnav .inner{max-width:720px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr)}
+.bottomnav button{background:none;border:none;padding:10px 4px 14px;font-size:16px;font-weight:700;color:var(--muted);position:relative}
+.bottomnav button.active{color:var(--navy);font-weight:800}
+.bottomnav button.active::before{content:"";position:absolute;top:0;right:22%;left:22%;height:5px;border-radius:0 0 6px 6px;background:var(--navy)}
+.bottomnav .badge{background:var(--red);color:#fff;border-radius:999px;padding:0 7px;font-size:12px;margin-inline-start:4px}
+/* modal bottom sheet — like the screenshot */
+.modal{position:fixed;inset:0;background:rgba(10,42,74,.45);display:flex;align-items:flex-end;justify-content:center;z-index:50}
+.modal .sheet{background:var(--cream2);width:100%;max-width:720px;max-height:92vh;overflow:auto;border-radius:28px 28px 0 0;padding:18px 18px 30px}
+.modal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}
+.modal-head h2{font-size:24px;margin:0}
+.close-x{width:44px;height:44px;border-radius:50%;border:none;background:#F5EAD3;color:var(--navy);font-size:22px;line-height:1;flex-shrink:0}
+.pill{border:1px solid var(--line);background:#fff;border-radius:14px;padding:10px 12px;margin-bottom:8px;font-size:15px}
+@media(min-width:600px){.modal{align-items:center}.modal .sheet{border-radius:28px}}
+</style>
+</head>
+<body>
+<div class="appbar"><h1>QuickMenio Clients</h1></div>
+<main>
+<!-- HOME -->
+<section id="home" class="active">
+<div class="stats-card">
+<div class="stat"><b id="stActive">0</b><span>عميل نشط</span></div>
+<div class="stat"><b id="stTrial">0</b><span>في التجربة</span></div>
+<div class="stat"><b id="stIncome">٠ ج</b><span>دخل الشهر</span></div>
+<div class="stat"><b id="stTotal">٠ ج</b><span>إجمالي الدخل</span></div>
+</div>
+<h2 class="sec-title">تجديدات قريبة</h2>
+<div class="card center" id="renewCard"></div>
+<div class="card"><h2>أحدث المدفوعات</h2><div id="recentPay"></div></div>
+<div class="card"><h2>تحط التطبيق على الشاشة الرئيسية</h2>
+<ol><li>افتح الصفحة دي في <b>كروم</b> على الأندرويد.</li><li>دوس التلات نقط ⋮ فوق على الشمال.</li><li>اختار <b>Add to Home screen</b> / إضافة إلى الشاشة الرئيسية.</li><li>هتظهر أيقونة QuickMenio على موبايلك، تفتحها زي أي تطبيق، وتشتغل من غير نت بعد أول مرة.</li></ol>
+<p class="muted">البيانات محفوظة على جهازك. اعمل تصدير نسخة احتياطية كل أسبوع من «النسخ الاحتياطي».</p>
+<div class="row" style="margin-top:10px"><button class="btn ghost small" onclick="switchTab('backup')">النسخ الاحتياطي والتصدير</button></div></div>
+</section>
+
+<!-- CLIENTS -->
+<section id="clients">
+<div class="card"><div class="row"><input id="q" placeholder="ابحث باسم العميل أو المطعم أو رقم الواتساب…" oninput="renderClients()"><select id="fStatus" onchange="renderClients()" style="max-width:180px"><option value="">كل الحالات</option><option value="trial">تجربة</option><option value="active">نشط</option><option value="expired">منتهي</option><option value="paused">متوقف</option></select><button class="btn" onclick="openClientForm()">+ عميل جديد</button></div></div>
+<div id="clientList"></div>
+</section>
+
+<!-- LEADS -->
+<section id="leads">
+<div class="card"><button class="btn" onclick="openLeadForm()">+ محتمل جديد</button>
+<p class="muted">خط المبيعات: 7 مراحل — جديد ← تواصل ← عرض سعر ← تجربة ← تفاوض ← انتظار دفع ← كسبان. لما العميل يكسب، حوّله لعميل بزرار «تحويل لعميل».</p></div>
+<div id="leadList"></div>
+</section>
+
+<!-- FOLLOWUPS -->
+<section id="followups">
+<div class="card"><button class="btn" onclick="openFuForm()">+ متابعة جديدة</button></div>
+<div class="card"><h2>متأخرة</h2><div id="fuOverdue"></div></div>
+<div class="card"><h2>النهاردة</h2><div id="fuToday"></div></div>
+<div class="card"><h2>الجاية</h2><div id="fuNext"></div></div>
+<div class="card"><h2>خلصت</h2><div id="fuDone"></div></div>
+</section>
+
+<!-- BACKUP -->
+<section id="backup">
+<div class="card"><button class="btn ghost small" onclick="switchTab('home')">← رجوع للرئيسية</button>
+<h2 style="margin-top:12px">تصدير / استيراد</h2>
+<p class="muted">اعمل تصدير كل أسبوع واحتفظ بالملف على موبايلك أو جوجل درايف. لو الموبايل اتغير أو البيانات اتمسحت، استورد الملف وترجع كل حاجة.</p>
+<div class="row"><button class="btn" onclick="exportJSON()">تصدير JSON</button><button class="btn" onclick="exportCSV()">تصدير CSV</button><button class="btn ghost" onclick="document.getElementById('importFile').click()">استيراد ملف</button><input type="file" id="importFile" accept=".json,.csv" class="hidden" onchange="importFile(event)"></div>
+<p id="backupMsg" class="muted"></p></div>
+
+<div class="card"><h2>نسخة على Google Sheet (اختياري — عشان Muse يشوف البيانات)</h2>
+<p>لو عايز نسخة من العملا تروح على شيت جوجل، وتقدر تبعت الشيت لـ Muse في أي وقت:</p>
+<label>رابط Google Apps Script Web App</label>
+<input id="sheetUrl" placeholder="https://script.google.com/macros/s/AKfyc…/exec">
+<div class="row" style="margin-top:8px"><button class="btn green" onclick="saveSheetUrl()">حفظ الرابط</button><button class="btn" onclick="syncToSheet()">مزامنة دلوقتي</button></div>
+<p id="syncMsg" class="muted"></p>
+<details><summary>خطوات الإعداد بالتفصيل (اعملها مرة واحدة)</summary>
+<ol>
+<li>افتح <b>Google Sheets</b> واعمل شيت جديد باسم <b>QuickMenio Clients</b>.</li>
+<li>في أول صف اكتب العناوين دي: <b>name | restaurant | phone | menuUrl | package | price | status | startDate | renewalDate | notes</b></li>
+<li>من القايمة: <b>Extensions ← Apps Script</b>.</li>
+<li>امسح الكود الموجود والصق الكود اللي تحت ده كله.</li>
+<li>دوس <b>Deploy ← New deployment ← نوع Web app</b>، واختار <b>Execute as: Me</b> و <b>Who has access: Anyone</b>، ودوس Deploy.</li>
+<li>انسخ رابط الـ Web App اللي هيظهر (بيبدأ بـ https://script.google.com/macros/s/) والصقه في الخانة اللي فوق، ودوس حفظ الرابط، وبعدها «مزامنة دلوقتي».</li>
+<li>كل مزامنة بتبعت كل العملا للشيت. لو غيّرت الكود بعدين، اعمل Deploy جديد وخد الرابط الجديد.</li>
+</ol>
+<pre id="appsScriptCode">function doPost(e){
+  var data = JSON.parse(e.postData.contents);
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sh = ss.getSheets()[0];
+  sh.clear();
+  sh.appendRow(["name","restaurant","phone","menuUrl","package","price","status","startDate","renewalDate","notes"]);
+  (data.clients||[]).forEach(function(c){
+    sh.appendRow([c.name||"",c.restaurant||"",c.phone||"",c.menuUrl||"",c.package||"",c.price||"",c.status||"",c.startDate||"",c.renewalDate||"", (c.notes||[]).map(function(n){return n.text}).join(" | ")]);
+  });
+  return ContentService.createTextOutput(JSON.stringify({ok:true,count:(data.clients||[]).length})).setMimeType(ContentService.MimeType.JSON);
+}
+function doGet(){ return ContentService.createTextOutput("QuickMenio sync OK"); }</pre>
+<button class="btn small" onclick="copyCode()">نسخ كود Apps Script</button>
+</details></div>
+
+<div class="card"><h2>مهم</h2><p class="muted">التطبيق ده بيشتغل على موبايلك بس (localStorage). مفيش حساب ولا سيرفر. النسخة الاحتياطية الأسبوعية + الشيت هما اللي بيحموك لو الموبايل ضاع أو المتصفح اتمسح. متعتمدش على نسخة واحدة.</p></div>
+</section>
+</main>
+
+<div class="bottomnav"><div class="inner">
+<button data-tab="home" class="active" onclick="switchTab('home')">الرئيسية</button>
+<button data-tab="clients" onclick="switchTab('clients')">العملاء</button>
+<button data-tab="leads" onclick="switchTab('leads')">المحتملين</button>
+<button data-tab="followups" onclick="switchTab('followups')">المتابعات <span class="badge" id="fuBadge" style="display:none"></span></button>
+</div></div>
+
+<div id="modalWrap"></div>
+<script>
+const KEY='quickmenio_clients_v1';
+const STAGES=['جديد','تواصل','عرض سعر','تجربة','تفاوض','انتظار دفع','كسبان'];
+const STATUS={trial:'تجربة مجانية',active:'نشط',expired:'منتهي',paused:'متوقف'};
+let db=load();
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.clients)return d}catch(e){}return{clients:[],leads:[],followups:[],sheetUrl:''}}
+function save(){localStorage.setItem(KEY,JSON.stringify(db));renderAll()}
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const todayStr=()=>new Date().toISOString().slice(0,10);
+const fmt=n=>(+n||0).toLocaleString('ar-EG')+' ج';
+function daysLeft(d){if(!d)return null;return Math.ceil((new Date(d+'T00:00:00')-new Date(todayStr()+'T00:00:00'))/86400000)}
+function esc(s){return String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function waLink(phone,msg){const p=String(phone||'').replace(/\D/g,'');return p?`https://wa.me/${p.startsWith('20')?p:('20'+p.replace(/^0/,''))}?text=${encodeURIComponent(msg||'')}`:''}
+
+// Tabs — bottom nav, 4 tabs like the screenshot; backup is reached from Home
+function switchTab(tab){
+document.querySelectorAll('.bottomnav button').forEach(x=>x.classList.toggle('active',x.dataset.tab===tab));
+document.querySelectorAll('main section').forEach(s=>s.classList.toggle('active',s.id===tab));
+window.scrollTo(0,0);
+}
+
+function renderAll(){renderHome();renderClients();renderLeads();renderFollowups();const u=document.getElementById('sheetUrl');if(u&&!u.value)u.value=db.sheetUrl||'';const overdue=db.followups.filter(f=>!f.done&&f.date<todayStr()).length;const b=document.getElementById('fuBadge');b.style.display=overdue?'':'none';b.textContent=overdue}
+
+function renderHome(){
+document.getElementById('stActive').textContent=db.clients.filter(c=>c.status==='active').length;
+document.getElementById('stTrial').textContent=db.clients.filter(c=>c.status==='trial').length;
+document.getElementById('stIncome').textContent=fmt(db.clients.filter(c=>c.status==='active'||c.status==='trial').reduce((s,c)=>s+(+c.price||0),0));
+let total=0;db.clients.forEach(c=>(c.payments||[]).forEach(p=>total+=(+p.amount||0)));
+document.getElementById('stTotal').textContent=fmt(total);
+const soon=db.clients.filter(c=>c.renewalDate&&daysLeft(c.renewalDate)!=null&&daysLeft(c.renewalDate)<=7).sort((a,b)=>a.renewalDate.localeCompare(b.renewalDate));
+const card=document.getElementById('renewCard');
+if(!soon.length){
+card.innerHTML='<p class="empty-text">مفيش تجديدات مستحقة في السبع أيام الجايين.<br>تمام كده.</p><div style="margin-top:16px"><button class="btn" onclick="openClientForm()">ضيف أول عميل</button></div>';
+}else{
+card.style.textAlign='right';
+card.innerHTML=soon.map(c=>{const d=daysLeft(c.renewalDate);return `<div class="pill"><b>${esc(c.restaurant||c.name)}</b> — تجديد ${esc(c.renewalDate)} <span class="days ${d<=3?'soon':'ok'}">(${d<0?'متأخر '+(-d)+' يوم':d===0?'النهاردة':'باقي '+d+' يوم'})</span> ${fmt(c.price)}<br><a href="${waLink(c.phone,'أهلاً '+c.name+'، تجديد اشتراك منيو QuickMenio قرب ('+c.renewalDate+')، تحب نجدّد؟')}" target="_blank">واتساب تجديد</a></div>`}).join('');
+}
+const pays=[];db.clients.forEach(c=>(c.payments||[]).forEach(p=>pays.push({c,p})));pays.sort((a,b)=>b.p.date.localeCompare(a.p.date));
+document.getElementById('recentPay').innerHTML=pays.length?pays.slice(0,5).map(x=>`<div class="pill"><b>${esc(x.c.restaurant||x.c.name)}</b> — ${fmt(x.p.amount)} — ${esc(x.p.date)} — ${esc(x.p.method||'')}</div>`).join(''):'<p class="muted">لسه مفيش مدفوعات مسجلة.</p>';
+}
+
+// Clients
+function renderClients(){
+const q=(document.getElementById('q').value||'').toLowerCase(),f=document.getElementById('fStatus').value;
+const list=db.clients.filter(c=>(!f||c.status===f)&&(!q||(c.name+' '+c.restaurant+' '+c.phone).toLowerCase().includes(q)));
+document.getElementById('clientList').innerHTML=list.length?list.map(c=>{const d=daysLeft(c.renewalDate);return `<div class="item"><h3>${esc(c.restaurant||c.name)} <span class="tag ${c.status}">${STATUS[c.status]||c.status}</span></h3><p><b>${esc(c.name)}</b> • ${esc(c.package||'')} • <b>${fmt(c.price)}</b></p>${c.area?`<p class="muted">${esc(c.area)}</p>`:''}<p class="muted">بداية: ${esc(c.startDate||'—')} • تجديد: ${esc(c.renewalDate||'—')} ${d!=null?`<span class="days ${d<=3?'soon':'ok'}">(${d<0?'متأخر '+(-d)+' يوم':d===0?'النهاردة':'باقي '+d+' يوم'})</span>`:''}</p><div class="row"><a href="${waLink(c.phone,'أهلاً '+c.name)}" target="_blank">واتساب</a>${c.menuUrl?`<a href="${esc(c.menuUrl)}" target="_blank">فتح المنيو</a><button class="btn small ghost" onclick="copyText('${esc(c.menuUrl)}')">نسخ اللينك</button>`:''}<button class="btn small" onclick="openClientForm('${c.id}')">تعديل</button><button class="btn small green" onclick="renewClient('${c.id}')">تجديد</button><button class="btn small" onclick="openDetail('${c.id}')">المدفوعات والملاحظات</button><button class="btn small danger" onclick="delClient('${c.id}')">حذف</button></div></div>`}).join(''):'<p class="muted">مفيش عملا لسه — دوس «+ عميل جديد».</p>';
+}
+function setPrice(v,el){document.getElementById('f_price').value=v;document.querySelectorAll('.chip').forEach(c=>c.classList.remove('active'));if(el)el.classList.add('active')}
+function openClientForm(id){
+const c=id?db.clients.find(x=>x.id===id):{name:'',restaurant:'',phone:'',area:'',menuUrl:'',package:'',price:1500,startDate:todayStr(),renewalDate:'',status:'trial'};
+if(!id&&!c.renewalDate){const d=new Date();d.setDate(d.getDate()+14);c.renewalDate=d.toISOString().slice(0,10)}
+showModal(`<div class="modal-head"><h2>${id?'تعديل عميل':'عميل جديد'}</h2><button class="close-x" onclick="closeModal()">×</button></div>
+<label>اسم المطعم *</label><input id="f_rest" value="${esc(c.restaurant)}" placeholder="مثال: بيت المشاوي">
+<div class="grid2"><div><label>اسم صاحب المطعم</label><input id="f_name" value="${esc(c.name)}" placeholder="مثال: أستاذ أحمد"></div><div><label>رقم الواتساب</label><input id="f_phone" value="${esc(c.phone)}" placeholder="01xxxxxxxxx" inputmode="tel"></div></div>
+<label>المنطقة / العنوان</label><input id="f_area" value="${esc(c.area||'')}" placeholder="مثال: شبرا، القاهرة">
+<label>لينك المنيو</label><input id="f_menu" value="${esc(c.menuUrl)}" placeholder="https://...">
+<div class="grid2"><div><label>الباقة</label><input id="f_pkg" list="pkgList" value="${esc(c.package)}" placeholder="اختار أو اكتب"><datalist id="pkgList"><option value="شهري"></option><option value="شهري + تعديلات"></option><option value="سنوي"></option><option value="تجربة"></option></datalist></div><div><label>السعر (جنيه)</label><input id="f_price" type="number" value="${c.price||''}" placeholder="1500"></div></div>
+<div class="row" style="margin-top:12px;justify-content:flex-start"><button class="chip ${c.price===1000?'active':''}" onclick="setPrice(1000,this)">١٬٠٠٠ ج</button><button class="chip ${c.price===1500?'active':''}" onclick="setPrice(1500,this)">١٬٥٠٠ ج</button><button class="chip ${c.price===2000?'active':''}" onclick="setPrice(2000,this)">٢٬٠٠٠ ج</button><button class="chip ${c.price===2500?'active':''}" onclick="setPrice(2500,this)">٢٬٥٠٠ ج</button></div>
+<label>الحالة</label><select id="f_status"><option value="trial" ${c.status==='trial'?'selected':''}>تجربة مجانية</option><option value="active" ${c.status==='active'?'selected':''}>نشط</option><option value="expired" ${c.status==='expired'?'selected':''}>منتهي</option><option value="paused" ${c.status==='paused'?'selected':''}>متوقف</option></select>
+<div class="grid2"><div><label>تاريخ البداية</label><input id="f_start" type="date" value="${esc(c.startDate)}"></div><div><label>تاريخ التجديد</label><input id="f_ren" type="date" value="${esc(c.renewalDate)}"></div></div>
+<label>ملاحظات</label><textarea id="f_notes" rows="2" placeholder="اختياري…">${esc((c.notes||[]).map(n=>n.text).join('\n'))}</textarea>
+<div class="row" style="margin-top:16px"><button class="btn" onclick="saveClient('${id||''}')">حفظ</button><button class="btn ghost" onclick="closeModal()">إلغاء</button></div>`);
+}
+function saveClient(id){
+const v=i=>document.getElementById(i).value.trim();
+const data={name:v('f_name'),restaurant:v('f_rest'),phone:v('f_phone'),area:v('f_area'),menuUrl:v('f_menu'),package:v('f_pkg'),price:+v('f_price')||0,startDate:v('f_start'),renewalDate:v('f_ren'),status:v('f_status')};
+if(!data.restaurant&&!data.name){alert('اكتب اسم المطعم على الأقل');return}
+const note=v('f_notes');
+if(id){const c=db.clients.find(x=>x.id===id);Object.assign(c,data);if(note&&!(c.notes||[]).some(n=>n.text===note))c.notes=[{date:todayStr(),text:note},...(c.notes||[])]}else{db.clients.unshift({id:uid(),notes:note?[{date:todayStr(),text:note}]:[],payments:[],...data})}
+closeModal();save();
+}
+function delClient(id){if(confirm('تحذف العميل ده؟')){db.clients=db.clients.filter(c=>c.id!==id);save()}}
+function renewClient(id){const c=db.clients.find(x=>x.id===id);if(!c)return;const d=new Date(c.renewalDate||todayStr());d.setMonth(d.getMonth()+1);c.renewalDate=d.toISOString().slice(0,10);c.status='active';c.payments=c.payments||[];c.payments.unshift({date:todayStr(),amount:c.price,method:'إنستا باي / كاش',note:'تجديد'});save();alert('تم التجديد — التجديد الجديد: '+c.renewalDate)}
+function openDetail(id){const c=db.clients.find(x=>x.id===id);if(!c)return;
+showModal(`<div class="modal-head"><h2>${esc(c.restaurant||c.name)}</h2><button class="close-x" onclick="closeModal()">×</button></div><h3>المدفوعات</h3>${(c.payments||[]).map(p=>`<div class="pill">${esc(p.date)} — ${fmt(p.amount)} — ${esc(p.method||'')} ${esc(p.note||'')}</div>`).join('')||'<p class="muted">مفيش مدفوعات.</p>'}
+<div class="row"><input id="p_amt" type="number" placeholder="المبلغ" style="flex:1"><input id="p_meth" placeholder="الطريقة (إنستا/كاش)" style="flex:1"><button class="btn small green" onclick="addPay('${id}')">+ دفعة</button></div>
+<h3>الملاحظات</h3>${(c.notes||[]).map(n=>`<div class="pill">${esc(n.date)} — ${esc(n.text)}</div>`).join('')||'<p class="muted">مفيش ملاحظات.</p>'}
+<div class="row"><input id="n_txt" placeholder="اكتب ملاحظة…" style="flex:2"><button class="btn small" onclick="addNote('${id}')">+ ملاحظة</button></div>
+<div class="row" style="margin-top:12px"><button class="btn ghost" onclick="closeModal()">إغلاق</button></div>`);
+}
+function addPay(id){const c=db.clients.find(x=>x.id===id);const a=+document.getElementById('p_amt').value||0;if(!a)return alert('اكتب المبلغ');c.payments=c.payments||[];c.payments.unshift({date:todayStr(),amount:a,method:document.getElementById('p_meth').value.trim()||'إنستا باي / كاش',note:''});save();openDetail(id)}
+function addNote(id){const c=db.clients.find(x=>x.id===id);const t=document.getElementById('n_txt').value.trim();if(!t)return;c.notes=c.notes||[];c.notes.unshift({date:todayStr(),text:t});save();openDetail(id)}
+
+// Leads
+function renderLeads(){
+document.getElementById('leadList').innerHTML=db.leads.length?db.leads.map(l=>`<div class="item"><h3>${esc(l.restaurant||l.name)}</h3><p><b>${esc(l.name)}</b> • ${esc(l.phone||'')}</p><p>المرحلة: <b>${STAGES[l.stage||0]}</b></p><div class="row"><button class="btn small" onclick="leadStage('${l.id}',1)">المرحلة الجاية</button><button class="btn small green" onclick="convertLead('${l.id}')">تحويل لعميل</button><a href="${waLink(l.phone,'أهلاً '+l.name)}" target="_blank">واتساب</a><button class="btn small danger" onclick="delLead('${l.id}')">حذف</button></div>${l.notes?`<p class="muted">${esc(l.notes)}</p>`:''}</div>`).join(''):'<p class="muted">مفيش محتملين لسه.</p>';
+}
+function openLeadForm(){showModal(`<div class="modal-head"><h2>محتمل جديد</h2><button class="close-x" onclick="closeModal()">×</button></div><label>اسم صاحب المطعم</label><input id="l_name"><label>اسم المطعم</label><input id="l_rest"><label>رقم الواتساب</label><input id="l_phone" inputmode="tel"><label>ملاحظات</label><textarea id="l_notes"></textarea><div class="row" style="margin-top:12px"><button class="btn" onclick="saveLead()">حفظ</button><button class="btn ghost" onclick="closeModal()">إلغاء</button></div>`)}
+function saveLead(){const v=i=>document.getElementById(i).value.trim();const r=v('l_rest'),n=v('l_name');if(!r&&!n)return alert('اكتب اسم المطعم');db.leads.unshift({id:uid(),name:n,restaurant:r,phone:v('l_phone'),notes:v('l_notes'),stage:0,created:todayStr()});closeModal();save()}
+function leadStage(id,dir){const l=db.leads.find(x=>x.id===id);l.stage=Math.min(STAGES.length-1,(l.stage||0)+dir);save()}
+function delLead(id){if(confirm('تحذف المحتمل ده؟')){db.leads=db.leads.filter(x=>x.id!==id);save()}}
+function convertLead(id){const l=db.leads.find(x=>x.id===id);if(!l)return;const d=new Date();d.setDate(d.getDate()+14);db.clients.unshift({id:uid(),name:l.name,restaurant:l.restaurant,phone:l.phone,area:'',menuUrl:'',package:'شهري',price:149,startDate:todayStr(),renewalDate:d.toISOString().slice(0,10),status:'trial',notes:[{date:todayStr(),text:'تحوّل من محتمل: '+(l.notes||'')}],payments:[]});db.leads=db.leads.filter(x=>x.id!==id);save();alert('اتحوّل لعميل — تجربة 14 يوم من النهاردة')}
+
+// Followups
+function renderFollowups(){
+const t=todayStr();
+const groups={overdue:db.followups.filter(f=>!f.done&&f.date<t),today:db.followups.filter(f=>!f.done&&f.date===t),next:db.followups.filter(f=>!f.done&&f.date>t),done:db.followups.filter(f=>f.done)};
+const html=(f)=>`<div class="pill"><input type="checkbox" ${f.done?'checked':''} onchange="toggleFu('${f.id}')" style="width:auto"> <b>${esc(f.title)}</b> — ${esc(f.date)} ${f.client?`• ${esc(f.client)}`:''} <button class="btn small danger" onclick="delFu('${f.id}')">حذف</button></div>`;
+document.getElementById('fuOverdue').innerHTML=groups.overdue.map(html).join('')||'<p class="muted">مفيش.</p>';
+document.getElementById('fuToday').innerHTML=groups.today.map(html).join('')||'<p class="muted">مفيش.</p>';
+document.getElementById('fuNext').innerHTML=groups.next.map(html).join('')||'<p class="muted">مفيش.</p>';
+document.getElementById('fuDone').innerHTML=groups.done.map(html).join('')||'<p class="muted">مفيش.</p>';
+}
+function openFuForm(){showModal(`<div class="modal-head"><h2>متابعة جديدة</h2><button class="close-x" onclick="closeModal()">×</button></div><label>المتابعة (مثال: اتصل بمطعم X — تجديد)</label><input id="fu_title"><label>التاريخ</label><input id="fu_date" type="date" value="${todayStr()}"><label>اسم العميل / المطعم (اختياري)</label><input id="fu_client"><div class="row" style="margin-top:12px"><button class="btn" onclick="saveFu()">حفظ</button><button class="btn ghost" onclick="closeModal()">إلغاء</button></div>`)}
+function saveFu(){const t=document.getElementById('fu_title').value.trim();if(!t)return alert('اكتب المتابعة');db.followups.unshift({id:uid(),title:t,date:document.getElementById('fu_date').value||todayStr(),client:document.getElementById('fu_client').value.trim(),done:false});closeModal();save()}
+function toggleFu(id){const f=db.followups.find(x=>x.id===id);f.done=!f.done;save()}
+function delFu(id){db.followups=db.followups.filter(x=>x.id!==id);save()}
+
+// Backup / export / import
+function download(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+function exportJSON(){download('quickmenio-backup-'+todayStr()+'.json',JSON.stringify(db,null,2),'application/json');document.getElementById('backupMsg').textContent='تم تصدير نسخة JSON — احتفظ بيها.'}
+function exportCSV(){const rows=[['name','restaurant','phone','area','menuUrl','package','price','status','startDate','renewalDate']];db.clients.forEach(c=>rows.push([c.name,c.restaurant,c.phone,c.area||'',c.menuUrl,c.package,c.price,c.status,c.startDate,c.renewalDate]));const csv=rows.map(r=>r.map(x=>'"'+String(x??'').replace(/"/g,'""')+'"').join(',')).join('\n');download('quickmenio-clients-'+todayStr()+'.csv','\ufeff'+csv,'text/csv');document.getElementById('backupMsg').textContent='تم تصدير نسخة CSV.'}
+function importFile(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.clients)throw 0;if(confirm('الاستيراد هيستبدل البيانات الحالية — متأكد؟')){db={clients:d.clients||[],leads:d.leads||[],followups:d.followups||[],sheetUrl:d.sheetUrl||db.sheetUrl};save();document.getElementById('backupMsg').textContent='تم الاستيراد.'}}catch(err){alert('الملف مش JSON صالح من التطبيق ده.')}};r.readAsText(f)}
+function saveSheetUrl(){db.sheetUrl=document.getElementById('sheetUrl').value.trim();save();document.getElementById('syncMsg').textContent='تم حفظ الرابط.'}
+async function syncToSheet(){
+const url=db.sheetUrl||document.getElementById('sheetUrl').value.trim();
+if(!url)return alert('الصق رابط الـ Web App الأول في الخانة اللي فوق.');
+document.getElementById('syncMsg').textContent='جاري المزامنة…';
+try{await fetch(url,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify({clients:db.clients,leads:db.leads})});document.getElementById('syncMsg').textContent='اتبعتت للشيت — افتح الشيت واتأكد إن العملا وصلوا.'}catch(e){document.getElementById('syncMsg').textContent='فشلت المزامنة — اتأكد من الرابط ومن إن الـ Web App منشور Anyone.'}
+}
+function copyCode(){navigator.clipboard.writeText(document.getElementById('appsScriptCode').textContent).then(()=>alert('اتنسخ الكود')).catch(()=>alert('انسخ الكود يدوياً من الصندوق'))}
+function copyText(t){navigator.clipboard.writeText(t).then(()=>alert('اتنسخ'))}
+function showModal(html){document.getElementById('modalWrap').innerHTML=`<div class="modal" onclick="if(event.target===this)closeModal()"><div class="sheet">${html}</div></div>`}
+function closeModal(){document.getElementById('modalWrap').innerHTML=''}
+renderAll();
+</script>
+</body>
+</html>
